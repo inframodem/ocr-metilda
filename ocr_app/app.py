@@ -36,11 +36,12 @@ from ocr_app.frontend.ImportPanel import ImportPanel
 from ocr_app.frontend.CenterPanel import CenterPanel
 from ocr_app.frontend.ModelPanel import ModelPanel
 
-if getattr(sys, "frozen", False):                     # built with PyInstaller
-    APP_DIR = Path(sys.executable).resolve().parent
-else:
-    APP_DIR = Path(__file__).resolve().parents[1]     # [1] = one folder above this file's folder
-MODELS_DIR = APP_DIR / "models"
+if getattr(sys, "frozen", False):
+    exe = Path(sys.executable).resolve()
+    APP_DIR = exe.parent
+    if sys.platform == "darwin" and exe.parent.name == "MacOS":
+        APP_DIR = exe.parents[3]          # the folder that holds LocalOCR.app
+
 
 
 class App(ctk.CTk):
