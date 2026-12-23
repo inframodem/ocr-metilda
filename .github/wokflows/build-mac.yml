@@ -1,0 +1,27 @@
+name: Build macOS app
+on:
+  workflow_dispatch:        # adds a "Run workflow" button in the Actions tab
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: macos-14       # Apple silicon (arm64)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip && pip install -r requirements.txt
+      - name: Build
+        run: |
+          META=$(python -c "import importlib.metadata as m; print(' '.join('--copy-metadata '+n for n in sorted({d.metadata['Name'] for d in m.distributions() if d.metadata['Name']})))")
+          pyinstaller --noconfirm --clean --name LocalOCR --windowed --onedir \
+            --collect-all customtkinter --collect-all paddleocr --collect-all paddlex \
+            --collect-submodules transformers $META main.py
+      - name: Zip
+        run: ditto -c -k --keepParent dist/LocalOCR.app LocalOCR-mac-arm64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LocalOCR-mac-arm64
+          path: LocalOCR-mac-arm64.zip
