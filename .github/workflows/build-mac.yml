@@ -16,12 +16,12 @@ jobs:
       - name: Build
         run: |
           META=$(python -c "import importlib.metadata as m; print(' '.join('--copy-metadata '+n for n in sorted({d.metadata['Name'] for d in m.distributions() if d.metadata['Name']})))")
-          pyinstaller --noconfirm --clean --name LocalOCR --windowed --onedir \
+          pyinstaller --noconfirm --clean --name MetildaOCR --windowed --onedir \
             --collect-all customtkinter --collect-all paddleocr --collect-all paddlex \
             --collect-submodules transformers $META main.py
       - name: Zip
-        run: ditto -c -k --keepParent dist/LocalOCR.app LocalOCR-mac-arm64.zip
+        run: ditto -c -k --keepParent dist/MetildaOCR.app MetildaOCR-mac-arm64.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: LocalOCR-mac-arm64
-          path: LocalOCR-mac-arm64.zip
+          name: MetildaOCR-mac-arm64
+          path: MetildaOCR-mac-arm64.zip
